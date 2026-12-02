@@ -874,18 +874,16 @@ input:checked + .tagUns {
     flex: 0 0 auto;
 }
 
-@media (min-width: 700px) {
-	.bottomnav {
-		display: none;
-	}
-}
-
 @container (min-width: 700px) {
 	.hider {
 		z-index: 6;
 		position: fixed;
 		bottom: 0;
 		left: 0;
+	}
+
+	.bottomnav {
+		display: none;
 	}
 
 	.newsImage {

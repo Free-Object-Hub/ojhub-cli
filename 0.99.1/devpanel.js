@@ -54,11 +54,14 @@ debugWindow = ()=>{
     <div style=background:black;text-align:left>
       getCamp ${radio('openFunc','getCamp')}<br>
       getShow ${radio('openFunc','getShow')}<br>
+      getPere ${radio('openFunc','getPere')}<br>
+      getTele ${radio('openFunc','getTele')}<br>
       pageGuides ${radio('openFunc','pageGuides')}<br>
       otherProfile ${radio('openFunc','otherProfile')}<br>
+      openPortfolio ${radio('openFunc','openPortfolio')}<br>
 
       ID ${input('openFuncID')}<br>
-      ${devBtn('GO', "eval(`${_.$.q('[name=openFunc]:checked').value}(${_.$.id('openFuncID').value})`)")}
+      ${devBtn('GO', "eval(`${_.$.q('[name=openFunc]:checked').value}(0,${_.$.id('openFuncID').value})`)")}
     </div>`,
   'devpanel style=width:500px;height:600px');
   return win;

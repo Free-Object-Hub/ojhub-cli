@@ -316,7 +316,7 @@ JITlink = (container, jId) => {
 			'me/': {
 				'': ()=>                {profilePage(${jId})},
 				subs: ()=>              {profilePage(${jId},'');subsWindow(${jId});GetSubs(${jId})},
-				portfolio: ()=>         {profilePage(${jId},'');portfolioWindow(${jId},thisUser.ID,true);GetPortfolio(${jId},thisUser.ID,true)},
+				portfolio: async ()=>   {await _.lazy.load(KLDSTAT[0]);profilePage(${jId},portfolioWindow(${jId},thisUser.ID,true));GetPortfolio(${jId},thisUser.ID,true)},
 				devices: ()=>           {profilePage(${jId},'');profileDevices(${jId})},
 				alarms: ()=>            {profilePage(${jId},'');alarmsWindow(${jId});GetAlarms(${jId})},
 				color: ()=>             {profilePage(${jId},'');clrEditPage(${jId})},
@@ -497,9 +497,18 @@ helperRequest = (url, data, headers = {}, fileUploadProgressElement = false)=>{
 	});
 }
 
-scrLoadVer = Date.now();//8;
+scrLoadVer = Date.now(),//8;
 
-_.lazy.register(scritpsUrl + '/privateProf.js?ver='+scrLoadVer,[
+KLDSTAT = [
+	scritpsUrl + '/privateProf.js?ver='+scrLoadVer,
+	scritpsUrl + '/devpanel.js?ver='+scrLoadVer,
+	scritpsUrl + '/wikiControl.js?ver='+scrLoadVer,
+	scritpsUrl + '/publicWiki.js?ver='+scrLoadVer,
+	scritpsUrl + '/wordle.js?ver='+scrLoadVer,
+	scritpsUrl + '/admin.js?ver='+scrLoadVer,
+];
+
+_.lazy.register(KLDSTAT[0],[
 	'addFind',
 	'editFind',
 	'getJoinLog',
@@ -517,24 +526,24 @@ _.lazy.register(scritpsUrl + '/privateProf.js?ver='+scrLoadVer,[
 	'keyBindsCfg',		'keyBindsCfg2',
 	'profilePage',
 ]);
-_.lazy.register(scritpsUrl + '/devpanel.js?ver='+scrLoadVer,[
+_.lazy.register(KLDSTAT[1],[
 	'debugWindow'
 ]);
-_.lazy.register(scritpsUrl + '/wikiControl.js?ver='+scrLoadVer,[
+_.lazy.register(KLDSTAT[2],[
 	'wikiControl',
 	'editGuide'
 ]);
-_.lazy.register(scritpsUrl + '/publicWiki.js?ver='+scrLoadVer,[
+_.lazy.register(KLDSTAT[3],[
 	'pageGuides',
 	'getGuide',
 	'openForum',
 	'getForumPost',
 	'renderGuideMini',
 ]);
-_.lazy.register(scritpsUrl + '/wordle.js?ver='+scrLoadVer,[
+_.lazy.register(KLDSTAT[4],[
 	'wordleGame'
 ]);
-_.lazy.register(scritpsUrl + '/admin.js?ver='+scrLoadVer,[
+_.lazy.register(KLDSTAT[5],[
 	'adminPanel'
 ]);
 

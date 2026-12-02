@@ -164,7 +164,7 @@ FINDrenderInProfileFull = (jId, channel, parsedData) => {
 				`<span style=opacity:50%>ContentId: ${thisId}</span>`+
 			`</p>`+
 			`<div style="min-height:32px;margin:8px 0 0 0">`+
-				`<img onerror="console.warn('broken link');this.src='${helperUrl}imgs/hubbig.png'" align="left" src="${decodeURIComponent(pictureLink)}" width=64px height=64px style="border-radius:calc(var(--def-border-small)*1.5)">`+
+				`<img onerror="console.warn('broken link');this.src='${helperUrl}imgs/NEWHUB.png'" align="left" src="${decodeURIComponent(pictureLink)}" width=64px height=64px style="border-radius:calc(var(--def-border-small)*1.5)">`+
 				`<p>${description}</p>`+
 			`</div>`+
 			basicButton(getTrans('actions'), `makeSwticher(${jId},0,'proj${thisId}', projectBtnsSwticher(${jId},${thisId},${channel}), 'proj-${thisId}')`)+
@@ -312,7 +312,7 @@ WIKIrenderInProfileFull = (jId, parsedData) => {
 			`<h2 style="display:inline;margin-right:4px">${title}</h2>`+
 			`<span style=opacity:50%>WikiId: ${id}</span>`+
 			`<div style=min-height:64px>`+
-				`<img onerror="this.src='${helperUrl}imgs/hubbig.png'" align=left src="${decodeURIComponent(img)}" width=64px height=64px style="border-radius:calc(var(--def-border-small)*1.5)">`+
+				`<img onerror="this.src='${helperUrl}imgs/NEWHUB.png'" align=left src="${decodeURIComponent(img)}" width=64px height=64px style="border-radius:calc(var(--def-border-small)*1.5)">`+
 				`<p>${text}</p>`+
 			`</div>`+
 			// basicButton(getTrans('actions'), `makeSwticher(${jId},0,'wikiswitch${id}', wikiBtnsSwticher(${jId},${id}), 'wikiswitch-${id}')`)+

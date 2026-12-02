@@ -286,7 +286,7 @@ bottomNav = jId => {
 basicButton = (text = '', func = '', style = '', id = '', Class = '')=>`<button ${id ? 'id="'+id+'"' :''}class="loginbtn ${Class}" style="${style}" onclick="${func}"${text}/button>`,
 basicButtonSquare = (text = '', func = '', style = '', id = '', Class = '')=>`<button ${id ? 'id="'+id+'"' :''}class="loginbtnGDPS ${Class}" style="${style}" onclick="${func}"${text}/button>`,
 //windowButton = (text, func = '', style = '')=>`<button class=emptybtn style="padding:2px;color:var(--color-window);${style}" onclick="${func}">${text}</button>`,
-gdpsAvatar = (img, w=128, h=128, rszConf=2)=>`<img loading=lazy onerror="console.warn('broken link ${img}');this.src='${helperUrl}imgs/hubbig.png'" align="left" src="${decodeURIComponent(img)}" width=${w}px height=${h}px style="border-radius:calc(var(--def-border)*${rszConf})">`,
+gdpsAvatar = (img, w=128, h=128, rszConf=2)=>`<img loading=lazy onerror="console.warn('broken link ${img}');this.src='${helperUrl}imgs/NEWHUB.png'" align="left" src="${decodeURIComponent(img)}" width=${w}px height=${h}px style="border-radius:calc(var(--def-border)*${rszConf})">`,
 // gdpsBan = (ban, w=360, h=150)=>
 
 renderTextOrTags = ()=>{
@@ -1524,7 +1524,8 @@ pHeader = jId => {
 			`<button aria-label="${_.lang.from('langSwitch')}" onclick="makeSwticher(${jId},0,'switchHtmlLang2', switchLangMenu(${jId}), 'switchHtmlLang', 'switchLangMenu')" style="width:40px" class="emptybtn">`+
 				`<img src="${helperUrl}imgs/globe.svg" alt="" width=40px style="margin-bottom:-6px">`+
 			`</button>`+ 
-			basicButton('>Jail it!<', `new Function('let j = openJail(_.link.compile()[0]);Jexec(j).link.get()')()`)+
+			basicButton('>Jail it!<', `new Function('let j = openJail(Jexec(${jId}).link.compile()[0]);Jexec(j).link.get()')()`)+
+			``+
 		`</nodiv>`+
 		(renderBeta ? `<p style=opacity:50%;position:absolute;top:0;right:0;margin:64px data-trans="helperVer"${getTrans('helperVer')}/p>` : '')+
 		`<div class=contentAdaptiveBig>`+
@@ -1929,11 +1930,11 @@ helperAbout = (jId) => {
 	return pHeader(jId)+
 	`<div id=helperContent align=center>`+
 		`<div class=contentAdaptiveFlexSmall align=center style=align-items:center;justify-content:center>`+
-			emptyButton(`><img alt="object hub logo" src=${helperUrl}imgs/hubbig.png width=192px height=192px><`, `loadCustomCss(scritpsUrl + '/motif.css')`, 'width:192px;height:192px')+
+			emptyButton(`><img alt="object hub logo" src=${helperUrl}imgs/NEWHUB.png width=192px height=192px><`, `loadCustomCss(scritpsUrl + '/motif.css')`, 'width:192px;height:192px')+
 			`<h1${getTrans('ojhubname')}/h1>`+
 		`</div>`+
 		`<div class=contentAdaptiveSmall align=center>`+
-			emptyButton(`><img alt="object hub logo" src=${helperUrl}imgs/hubbig.png width=128px height=128px><`, `loadCustomCss(scritpsUrl + '/motif.css')`, 'width:128px;height:128px')+
+			emptyButton(`><img alt="object hub logo" src=${helperUrl}imgs/NEWHUB.png width=128px height=128px><`, `loadCustomCss(scritpsUrl + '/motif.css')`, 'width:128px;height:128px')+
 			`<h1${getTrans('ojhubname')}/h1>`+
 		`</div>`+
 		`<h3${getTrans('aboutSubtitle')}/h3>`+
@@ -1968,7 +1969,7 @@ helperAbout = (jId) => {
 				'aboutHonestText',
 				basicButton(getTrans('aboutHonestTos'), `window.open('/cli/tos.txt','_blank')`)+
 				basicButton(getTrans('aboutHonestPp'), `window.open('/cli/pp.txt','_blank')`)+
-				basicButton(getTrans('aboutHonestLoader'), `versionLoaderPage(${jId})`),
+				basicButton(getTrans('aboutHonestLoader'), `location.href = '/loader'`),
 				''
 			)+
 			mainPlate(jId,
@@ -4201,18 +4202,18 @@ GetPortfolio = (jId, userId, itsMyWorks = false) => {
 		let serverResp = JSON.parse(data),
 			userData = serverResp[0],
 			works = renderWork(jId, serverResp, itsMyWorks);
+		let resumeLabel = J.id('resumeLabel');
+		if (resumeLabel) {
+			resumeLabel.innerHTML =
+				`<span${getTrans('profResume')}/span>: `+
+				(userData.resume === '' ? '' :
+					`<p id=oldResume class=framegdpsOld style="display:block;width:calc(100% - 14px)">${userData.resume.replaceAll('\\n', '<br>')}</p>`);
+		}
 		if (!itsMyWorks) {
 			J.link.set(`user/${userId}/portfolio`, userData.username);
 			let title = J.id('portfolioTitle');
 			if (title)
 				title.innerHTML = `<span${getTrans('portfolio')}/span> ${userData.username}`;
-			let resumeLabel = J.id('resumeLabel');
-			if (resumeLabel) {
-				resumeLabel.innerHTML =
-					`<span${getTrans('profResume')}/span>: `+
-					(userData.resume === '' ? '' :
-						`<p id=oldResume class=framegdpsOld style="display:block;width:calc(100% - 14px)">${userData.resume.replaceAll('\\n', '<br>')}</p>`);
-			}
 		}
 		innerGdpsPlace(jId, works);
 		Loading(1);
@@ -4335,7 +4336,7 @@ FINDrenderInProfile = (jId, parsedData, limit = 9, flags = []) => {
 				`<button onclick="otherProfile(${jId},${userId},'pageFind(${jId},${gdpsData.channel})')" style="background:0;border:0;color:var(--color-white)">${username}</button>`+
 			`</p>`+
 			`<div style="min-height:64px">`+
-				`<img onerror="console.warn('broken link');this.src='${helperUrl}imgs/hubbig.png'" align="left" src="${decodeURIComponent(pictureLink)}" width=64px height=64px style="border-radius:calc(var(--def-border-small)*1.5)">`+
+				`<img onerror="console.warn('broken link');this.src='${helperUrl}imgs/NEWHUB.png'" align="left" src="${decodeURIComponent(pictureLink)}" width=64px height=64px style="border-radius:calc(var(--def-border-small)*1.5)">`+
 				`<p${description}/p>`+
 				basicButton(getTrans('openGdps'), `get${bigString}(${jId},${thisId})`)+
 				(flags.includes('unsub') ? basicButton(getTrans('gdpsUnsub'), `subUnrespond2(${jId},${thisId})`) : '')+
@@ -4373,7 +4374,7 @@ WIKIrenderInProfile = (jId, parsedData) => {
 				`<button onclick="otherProfile(${jId},${userId},'pageWikiList(${jId})')" style="background:0;border:0;color:var(--color-white)">${username}</button>`+
 			`</p>`+
 			`<div style="min-height:64px">`+
-				`<img onerror="console.warn('broken link');this.src='${helperUrl}imgs/hubbig.png'" align="left" src="${decodeURIComponent(guidImg)}" width=64px height=64px style="border-radius:calc(var(--def-border-small)*1.5)">`+
+				`<img onerror="console.warn('broken link');this.src='${helperUrl}imgs/NEWHUB.png'" align="left" src="${decodeURIComponent(guidImg)}" width=64px height=64px style="border-radius:calc(var(--def-border-small)*1.5)">`+
 				`<p>${guidText}</p>`+
 				basicButton(getTrans('openGdps'), `pageGuides(${jId},${id})`)+
 			`</div>`+
