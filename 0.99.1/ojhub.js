@@ -1035,6 +1035,8 @@ getNewsWithComments = (jId, newsId, contentId = 0, backFuncPre = '', commBackFun
 	J.lastUsedProfile = `getNewsWithComments(${jId},`+newsId+","+contentId+","+backFuncPre+")";
 	contentPreload(jId, `${newsId},3,5`, `${commBackFunc}(${jId},${contentId})`, 0, 0);
 
+	new Promise(resolve => {
+
 	Loading();
 	_.http.req('GET', `${sData[0]}newsC${php}?id=${newsId}`)
 		.then(data=>{
@@ -1056,6 +1058,7 @@ getNewsWithComments = (jId, newsId, contentId = 0, backFuncPre = '', commBackFun
 			Loading(1);
 		})
 		.catch(e=>{console.error(e);_.err.handleRejection(e)});
+	});
 },
 getVacsWithComments = (jId, vacId) => {
 	let J = Jexec(jId);
