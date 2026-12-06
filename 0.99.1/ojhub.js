@@ -2121,7 +2121,7 @@ newsWindow = (jId, contentId = 0, contentType = 'c') => {
 			gdpses+
 			`<details style="padding: 16px 0 16px 0">`+
 				`<summary${getTrans('pollAdd')}/summary>`+
-				`<div class=pollOpts oninput="pollFormCount(this)">${pollOptRow()}${pollOptRow()}</div>`+
+				`<div class=pollOpts oninput="pollFormCount(this)"></div>`+
 				`<p><span${getTrans('pollLeft')}/span>: <span class=pollLeft>${pollChars}</span></p>`+
 				`<button type=button class=loginbtn onclick="pollFormAdd(this)"${getTrans('pollOptAdd')}/button><br>`+
 				`<label><input type=checkbox name=pollX value=1><span${getTrans('pollCustomOn')}/span></label><br>`+
@@ -2692,7 +2692,7 @@ pollFormCount = (el, del) => {
 	let box = el.closest('details'),
 		left = pollChars;
 	if (del) {
-		if (box.querySelectorAll('.pollRow').length <= 2) return; // минимум 2 варианта
+		if (box.querySelectorAll('.pollRow').length <= 0) return; // минимум 2 варианта
 		el.closest('.pollRow').remove();
 	}
 	box.querySelectorAll('input[name="pollOpt[]"]').forEach(e => left -= [...e.value.trim()].length);
@@ -3557,11 +3557,11 @@ timeAgo = (timestamp)=>{
 },
 // #endregion
 // #region other junk
-Loading = (stop = 0, customImg = 'src=https://objecthub.xyz/imgs/load.svg')=>{
+Loading = (stop = 0, customImg = _.lang.from('loading...'))=>{
 	if (stop == 0)
 		document.body.insertAdjacentHTML('beforeend',
 			`<div class=ALERT id=TheLoadElem style=position:fixed;top:20%;left:50%>`+
-				`<img class=Loading ${customImg}>`+
+				`<img class=Loading src="${customImg}">`+
 			`</div>`
 		);
 	else 
@@ -3681,7 +3681,8 @@ enterFormData = (jId, form, sendPlace) => {
 			let pollBox = document.querySelector('form details');
 			if (pollBox && pollBox.open) {
 				let opts = FORMDATA.getAll('pollOpt[]').map(s => s.trim()).filter(s => s);
-				if (opts.length < 2) {
+				// shut up
+				if (false && opts.length < 2) {
 					megaAlert(jId, 'pollNeed2');
 					return false;
 				}

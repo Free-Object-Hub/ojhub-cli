@@ -17,6 +17,7 @@ body {
 	width: 100%;
 	position: relative;
 	padding-bottom: calc(60px + env(safe-area-inset-bottom));
+	scrollbar-color: var(--color-black) var(--color-bg);
 }
 
 @font-face {

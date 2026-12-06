@@ -155,16 +155,16 @@ _.win.animShow = 'ANIM-recreate2';
 _.win.animFullOn = 'ANIM-full2';
 _.win.animFullOff = 'ANIM-unfull2';
 
-langList = ['RU', 'EN', 'UA', 'DE', 'ES', 'EL', 'CHN'];
+langList = ['RU', 'EN', 'UA', 'DE', 'ES', 'EL', 'CHN', 'JJ'];
 langNames = {
   RU:  ['Русский',    'ru'],
+  JJ:  ['Великий',	  'ru'], // так как это шуточный перевод не вносим его в список допустимых языков, хотя пиратская иконка у него все ещё доступна
   EN:  ['English',    'en'],
   UA:  ['Українська', 'uk'],
   DE:  ['Deutsch',    'de'],
   ES:  ['Español',    'es'],
   EL:  ['Ελληνικά',   'el'],
-  CHN: ['简体中文',    'zh-Hans'], // simplified
-  JJ:  ['Великий','ru'], // так как это шуточный перевод не вносим его в список допустимых языков, хотя пиратская иконка у него все ещё доступна
+  CHN: ['简体中文',   'zh-Hans'], // simplified
 };
 helperStrVer = '0.99.1';
 currentLangVer = 17;
