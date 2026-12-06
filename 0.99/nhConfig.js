@@ -291,7 +291,7 @@ JITlink = (container, jId) => {
 				':ch/':{
 					':g':d=>            {getFind(${jId},Number(d[0]), d[1])},
 					':g/':{
-						'news':d=>      {helperNews(${jId},d[0], d[1])},
+						'news':d=>      {helperNews(${jId},d[1], d[0])},
 						':n/': {
 							':n':d=>    {getNewsWithComments(${jId},d[2],d[1],d[0])},
 						}
