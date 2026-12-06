@@ -293,7 +293,7 @@ JITlink = (container, jId) => {
 					':g/':{
 						'news':d=>      {helperNews(${jId},d[0], d[1])},
 						':n/': {
-							':n':d=>    {getNewsWithComments(${jId},d[3],d[2],d[1])},
+							':n':d=>    {getNewsWithComments(${jId},d[2],d[1],d[0])},
 						}
 					}
 				}
