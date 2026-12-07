@@ -1163,6 +1163,11 @@ innerGuides = (jId, textContent, insertType = 0) => {
 },
 // #endregion
 // #region various forms
+resetCaptcha = ()=>{
+	document.querySelectorAll('altcha-widget').forEach(w=>{
+		try { w.reset && w.reset(); w.verify && w.verify(); } catch(e){ console.warn(e); }
+	});
+},
 sendRegisterForm = async (wId)=>{
 	await Fingerprint.generate(fp === ''); // if there's no token it will go generate
 	let username = _.$.id(wId+'-LGusername').value,
@@ -1178,9 +1183,10 @@ sendRegisterForm = async (wId)=>{
 	};
 	Loading();
 	_.http.req('POST', `${sData[5]}register${php}`,
-		`username=${username}&password=${password}&email=${email}&altcha=${encodeURIComponent(altchaPayload)}`+fp.urlDone, urlEncoded)
+		`username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}&email=${encodeURIComponent(email)}&altcha=${encodeURIComponent(altchaPayload)}`+fp.urlDone, urlEncoded)
 		.then(data=>{
 			Loading(1);
+			resetCaptcha();
 			switch (data) {
 				case '-1':
 					megaAlert(0, 'loginClaimed');
@@ -1190,6 +1196,9 @@ sendRegisterForm = async (wId)=>{
 					break;
 				case '-4':
 					megaAlert(0, 'somethingWentWrong');
+					break;
+				case '-5':
+					megaAlert(0, 'tooManyTries');
 					break;
 				default:
 					let serverResp = helperInitData(0, data);
@@ -1216,7 +1225,6 @@ sendRegisterForm = async (wId)=>{
 						_.wins[el.id].close();
 					});
 			}
-			Loading(1);
 		})
 		.catch(e=>{console.error(e);_.err.handleRejection(e)});;
 },
@@ -1235,9 +1243,10 @@ sendLoginForm = async (wId)=>{
 	};
 	Loading();
 	_.http.req('POST', `${sData[5]}login${php}`,
-		`username=${username}&password=${password}&altcha=${encodeURIComponent(altchaPayload)}`+fp.urlDone, urlEncoded)
+		`username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}&altcha=${encodeURIComponent(altchaPayload)}`+fp.urlDone, urlEncoded)
 		.then(data=>{
 			Loading(1);
+			resetCaptcha();
 			switch (data) {
 				case '-1':
 					megaAlert(0, 'wrongPass');
@@ -1247,6 +1256,9 @@ sendLoginForm = async (wId)=>{
 					break;
 				case '-3':
 					megaAlert(0, 'captchaDed');
+					break;
+				case '-5':
+					megaAlert(0, 'tooManyTries');
 					break;
 				default:
 					let serverResp = helperInitData(0, data);
