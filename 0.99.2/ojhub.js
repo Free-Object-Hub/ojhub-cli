@@ -2347,13 +2347,21 @@ swtichRemove = (jId, name) => {
 	return false;
 },
 
+langWarn = () => {
+	if (!_.$.q('langwarn'))
+		_.win.open('langmenu',
+			`<h2${getTrans('langSwitch')}/h2>`+
+			`<p${getTrans('langWarn')}/p>`+
+			imageButton(`${helperUrl}imgs/like.webp`, `_.x10.get('{winId}').close()`)
+		, 'langwarn')
+},
 switchLangMenu = jId => {
 	let J = Jexec(jId);
 	let preLang = '';
 	langList.forEach(lang => {
 		const [name, bcp] = langNames[lang];
 		preLang +=
-			`<button lang="${bcp}" onclick="_.lang.replace('${lang}').then(e=>doLangSetup(e));pushNewLang('${lang}');makeSwticher(${jId},1,'switchHtmlLang2')" class="loginbtnMini" style="display:block;width:100%;text-align:left;padding:4px 8px;white-space:nowrap">` +
+			`<button lang="${bcp}" onclick="_.lang.replace('${lang}').then(e=>doLangSetup(e));pushNewLang('${lang}');makeSwticher(${jId},1,'switchHtmlLang2');langWarn()" class="loginbtnMini" style="display:block;width:100%;text-align:left;padding:4px 8px;white-space:nowrap">` +
 			name +
 		`</button>`;
 	});

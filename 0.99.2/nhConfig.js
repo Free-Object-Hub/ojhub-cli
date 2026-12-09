@@ -155,7 +155,7 @@ _.win.animShow = 'ANIM-recreate2';
 _.win.animFullOn = 'ANIM-full2';
 _.win.animFullOff = 'ANIM-unfull2';
 
-langList = ['RU', 'EN', 'UA', 'DE', 'ES', 'EL', 'PL', 'CHN', 'JJ'];
+langList = ['RU', 'EN', 'UA', 'DE', 'ES', 'EL', 'PL', 'CHN'];
 langNames = {
   RU:  ['Русский',    'ru'],
   JJ:  ['Великий',	  'ru'], // так как это шуточный перевод не вносим его в список допустимых языков, хотя пиратская иконка у него все ещё доступна
