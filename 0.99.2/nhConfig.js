@@ -155,7 +155,7 @@ _.win.animShow = 'ANIM-recreate2';
 _.win.animFullOn = 'ANIM-full2';
 _.win.animFullOff = 'ANIM-unfull2';
 
-langList = ['RU', 'EN', 'UA', 'DE', 'ES', 'EL', 'CHN', 'JJ'];
+langList = ['RU', 'EN', 'UA', 'DE', 'ES', 'EL', 'PL', 'CHN', 'JJ'];
 langNames = {
   RU:  ['Русский',    'ru'],
   JJ:  ['Великий',	  'ru'], // так как это шуточный перевод не вносим его в список допустимых языков, хотя пиратская иконка у него все ещё доступна
@@ -164,9 +164,10 @@ langNames = {
   DE:  ['Deutsch',    'de'],
   ES:  ['Español',    'es'],
   EL:  ['Ελληνικά',   'el'],
+  PL:  ['Polski',     'pl'],
   CHN: ['简体中文',   'zh-Hans'], // simplified
 };
-helperStrVer = '0.99.1';
+helperStrVer = '0.99.2';
 currentLangVer = 17;
 helperBuildNum = 142;
 urlBuildNum = 133;

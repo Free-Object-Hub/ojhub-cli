@@ -335,22 +335,26 @@ getFullAlarm = (jId, id) => {
 			`<p>${alarm.text}</p>`+
 			`<span${getTrans('addedBy')}/span> - `+
 			`<button class=emptybtn onclick="otherProfile(${jId},${alarm.adminId},'alarmsWindow(${jId});GetAlarms(${jId})')">${alarm.adminName}</button><br><br>`+
-			`<button class=loginbtn onclick="removeAlarm(${jId},${alarm.ID})"${getTrans('delete')}/button>`+
+			`<button class=loginbtn onclick="removeAlarm(${jId},${alarm.ID},'{winId}')"${getTrans('delete')}/button>`+
 		`</div>`;
 		if (J.id('btn'+id))
 			J.id('btn'+id).style.backgroundColor = '';
-		J.id('alarms_big').innerHTML = html;
+		//J.id('alarms_big').innerHTML = html;
+		_.win.open('alarm'+id,
+			html,
+		)
 		Loading(1);
 	})
 	.catch(e=>{console.error(e);_.err.handleRejection(e)});
 },
-removeAlarm = (jId, id) => {
+removeAlarm = (jId, id, winId) => {
     let J = Jexec(jId);
     Loading();
     _.http.req('GET', `${sData[1]}deleteAlarm${php}?id=${id}`)
 	.then(()=>{
 		J.id('btn'+id).remove();
-		J.id('fullAlarm').remove();
+		//_.id('fullAlarm').remove();
+		_.x10.get(winId).close();
 		Loading(1);
 	})
 	.catch(e=>{console.error(e);_.err.handleRejection(e)});
@@ -1741,19 +1745,13 @@ alarmsWindow = jId => {
     let J = Jexec(jId);
     let html = 
 	`<div id=helperContentProfile>`+
-		`<h1${getTrans('alarms01')}/h1>`+
+		`<h1${getTrans('alarms01')}</h1>`+
 		basicButton(getTrans('enableAlerts'), 'pushSubscribe()')+
-		`<div align=center style="display:flex">`+
-			`<div style="width:30%;height:400px">`+
-				`<h2${getTrans('msgs')}/h2>`+
-				`<div id=alarms_small style=display:grid>`+
-				`</div>`+
-			`</div>`+
-			`<div style="width:70%;height:400px">`+
-				`<h2${getTrans('fullMsgs')}/h2>`+
-				`<div id=alarms_big>`+
-				`</div>`+
-			`</div>`+
+		`<div style="display:flex;margin:var(--def-font) 0 var(--def-font) 0">`+
+			`<h2 style=margin:0${getTrans('msgs')}/h2>`+
+			imageButton(`${helperUrl}imgs/gdpsnew.svg`, `GetAlarms(${jId},0)`)+
+		`</div>`+
+		`<div id=alarms_small style=display:grid>`+
 		`</div>`+
 	`</div>`;
     if (J.id('profileWindow'))
@@ -1780,7 +1778,10 @@ GetAlarms = (jId, page = 0) => {
 				css = '';
 			html += `<button id="btn${el[0]}" ${css}class=loginbtn onclick="getFullAlarm(${jId},${el[0]})">${el[1]}</button>`;
 		});
-		J.id('alarms_small').innerHTML = html;
+		if (page === 0)
+			J.id('alarms_small').innerHTML = html;
+		else 
+			J.id('alarms_small').insertAdjacentHTML('beforeend', html);
 	})
 	.catch(e=>{console.error(e);_.err.handleRejection(e)});
 };
