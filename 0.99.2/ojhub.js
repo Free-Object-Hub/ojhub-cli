@@ -2358,13 +2358,14 @@ langWarn = () => {
 switchLangMenu = jId => {
 	let J = Jexec(jId);
 	let preLang = '';
-	langList.forEach(lang => {
+	for (let lang in langNames) {
+	//langList.forEach(lang => {
 		const [name, bcp] = langNames[lang];
 		preLang +=
 			`<button lang="${bcp}" onclick="_.lang.replace('${lang}').then(e=>doLangSetup(e));pushNewLang('${lang}');makeSwticher(${jId},1,'switchHtmlLang2');langWarn()" class="loginbtnMini" style="display:block;width:100%;text-align:left;padding:4px 8px;white-space:nowrap">` +
 			name +
 		`</button>`;
-	});
+	};
 	return `<div id=switchHtmlLang2 style="position:absolute;top:0px;left:48px;padding:8px;border:solid var(--color-black) 3px;border-radius:var(--def-border-small);background-color:rgba(255,255,255,.1);">` +
 		preLang +
 	`</div>`;
