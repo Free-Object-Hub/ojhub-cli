@@ -12,7 +12,7 @@
   "helperVer":"ver - +helperStrVer+ <span style=opacity:50%>(BUILD +helperBuildNum+)</span>",
   "ojhubname":"Object Hub",
 "src":"+helperUrl+imgs/UA.png",
-	"langSwitch": "Змінити мову",
+	"langSwitch": "Мову змінено",
 	"langWarn": "Фанатський переклад від ???",
   "hubMaster":"Каталог для пошуку обджект-шоу проєктів.",
 "main":"Головна",

@@ -2,7 +2,7 @@
   "helperVer":"ver - +helperStrVer+ <span style=opacity:50%>(BUILD +helperBuildNum+)</span>",
   "ojhubname":"Object Hub",
 "src":"+helperUrl+imgs/RU.png",
-	"langSwitch": "Сменить язык",
+	"langSwitch": "Язык изменён",
 	"langWarn": "Официальный перевод сайта от разработчиков",
   "hubMaster":"Каталог для поиска обджект-шоу проектов.",
 "main":"Главная",

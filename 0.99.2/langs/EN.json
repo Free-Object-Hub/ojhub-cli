@@ -12,7 +12,7 @@
   "helperVer":"ver - +helperStrVer+ <span style=opacity:50%>(BUILD +helperBuildNum+)</span>",
   "ojhubname":"Object Hub",
 "src":"+helperUrl+imgs/EN.png",
-	"langSwitch": "Change language",
+	"langSwitch": "Language changed",
 	"langWarn": "Official translation of the site by the developers",
   "hubMaster":"A catalog to explore object show projects.",
 "main":"Home",

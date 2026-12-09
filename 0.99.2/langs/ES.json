@@ -2,7 +2,7 @@
   "helperVer":"ver - +helperStrVer+ <span style=opacity:50%>(BUILD +helperBuildNum+)</span>",
   "ojhubname":"Object Hub",
 "src":"+helperUrl+imgs/ES.png",
-	"langSwitch": "Cambiar idioma",
+	"langSwitch": "Idioma cambiado",
 	"langWarn": "Traducción por IA, obra de Claude",
   "hubMaster":"Un catálogo para explorar proyectos de object show.",
 "main":"Inicio",

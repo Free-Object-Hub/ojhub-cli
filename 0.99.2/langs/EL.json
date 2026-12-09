@@ -2,7 +2,7 @@
     "helperVer":"ver - +helperStrVer+ <span style=opacity:50%>(BUILD +helperBuildNum+)</span>",
     "ojhubname":"Object Hub",
     "src":"+helperUrl+imgs/el.png",
-	"langSwitch": "Αλλαγή γλώσσας",
+	"langSwitch": "Η γλώσσα άλλαξε",
 	"langWarn": "Μετάφραση από θαυμαστές, από ???",
     "hubMaster":"Κατάλογος για την αναζήτηση έργων Object Show.",
     "main":"Αρχική",
