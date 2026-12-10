@@ -12,6 +12,48 @@
 Object Hub является прямым форком [GDPS Helper](https://github.com/GDPS-Helper/helper1901source), и вместе с этим он получил его ключевую особенность - работу на любом "древнем" железе.  
 SPA Клиент GDPS Helper 1.7 (как и 1.9) был создан в 2023 году на Athlon 64 X2 и видеокарте Radeon 2100 igp, писал я это всё тогда под Windows XP. Раз уж я создавал и тестировал сайт на настолько ужасном компьютере, он 100% должен работать на любом компьютере, или любом телефоне который ещё не слишком слабый.  
 
+### Вес в Gzip
+```
+$ cd ~/ojhub-cli/GHE1.9
+$ pwd; find . -type f \( -name '*.js.gz' -o -name '*.css.gz' \) \
+>     -exec wc -c {} + | sort -n
+/home/miobomb/ojhub-cli/GHE1.9
+    1881 ./main.css.gz
+   34171 ./newHelper.js.gz
+   36052 total
+$ cd ../0.99.1
+$ pwd; find . -type f \( -name '*.js.gz' -o -name '*.css.gz' \) \
+    -exec wc -c {} + | sort -n
+/home/miobomb/ojhub-cli/0.99.1
+     497 ./window.css.gz
+    1074 ./devpanel.js.gz
+    1203 ./fps.js.gz
+    1651 ./wordle.js.gz
+    2516 ./aero.css.gz
+    2682 ./motif.css.gz
+    2795 ./lol.css.gz
+    3139 ./admin.js.gz
+    3887 ./main.css.gz
+    6193 ./wikiControl.js.gz
+    6463 ./publicWiki.js.gz
+   14148 ./nhConfig.js.gz
+   14166 ./privateProf.js.gz
+   19158 ./newHelper.js.gz
+   40145 ./ojhub.js.gz
+   41997 ./core.min.js.gz
+  161714 total
+$ # Справедливости ради, у меня загружаются не все lazy-чанки разом, а лишь core.min.js + css
+$ # а ниже буквально npm create vite@latest react-test -- --template react на базе react 19.3.1
+$ cd ~/react-test/dist/
+$ pwd; find . -type f \( -name '*.js.gz' -o -name '*.css.gz' \) \
+    -exec wc -c {} + | sort -n
+/home/miobomb/react-test/dist
+    1491 ./assets/index-DykytF2W.css.gz
+   68279 ./assets/index-9hkurjCo.js.gz
+   69770 total
+$ 
+```
+
 ### Сборщик
 С версии 0.99 в ядро Object Hub был добавлен сборщик, который склеивает самые важные для запуска файлы (newHelper.js + nhConfig.js + ojhub.js) в единственный core.min.js, весит он в районе 41 килобайта min+gzip - и это ВСЁ ядро гостевой части сайта  
 
