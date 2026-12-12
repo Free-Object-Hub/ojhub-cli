@@ -164,7 +164,7 @@ FINDrenderInProfileFull = (jId, channel, parsedData) => {
 				`<span style=opacity:50%>ContentId: ${thisId}</span>`+
 			`</p>`+
 			`<div style="min-height:32px;margin:8px 0 0 0">`+
-				`<img onerror="console.warn('broken link');this.src='${helperUrl}imgs/NEWHUB.png'" align="left" src="${decodeURIComponent(pictureLink)}" width=64px height=64px style="border-radius:calc(var(--def-border-small)*1.5)">`+
+				`<img onerror="this.src='${helperUrl}imgs/NEWHUB.png'" align="left" src="${decodeURIComponent(pictureLink)}" width=64px height=64px style="border-radius:calc(var(--def-border-small)*1.5)">`+
 				`<p>${description}</p>`+
 			`</div>`+
 			basicButton(getTrans('actions'), `makeSwticher(${jId},0,'proj${thisId}', projectBtnsSwticher(${jId},${thisId},${channel}), 'proj-${thisId}')`)+
@@ -215,7 +215,7 @@ GUIDrenderInProfileFull = (jId, parsedData, page = 0) => {
 
 		html += 
 		`<div class=framegdps style="width:300px;height:300px" id="${id}">`+
-			`<img width=316px height=132px src="${guidImg}" onerror="console.warn('broken link ${guidImg}');this.src='${helperUrl}imgs/hubemp.png'" style="position:absolute;top:0;left:0;margin:0;border-top-left-radius:var(--def-border);border-top-right-radius:var(--def-border)">`+
+			`<img width=316px height=132px src="${guidImg}" onerror="this.src='${helperUrl}imgs/hubemp.png'" style="position:absolute;top:0;left:0;margin:0;border-top-left-radius:var(--def-border);border-top-right-radius:var(--def-border)">`+
 			`<h2 style="z-index:1;position:inherit;margin-top:120px">${guidTitle} <img class=FGDPSimg src="${helperUrl}imgs/${guidLang}.png"></h2>`+
 			`<div style="position: absolute;top: 0;left: 0;width: 316px;height: 60px;margin-top: 72px;background: linear-gradient(rgba(0,0,0,0), var(--color-profile-alpha), var(--color-profile));"></div>`+
 			`<div style="bottom:12px;left:20px" class="absolute btnszone">`+
@@ -324,6 +324,10 @@ WIKIrenderInProfileFull = (jId, parsedData) => {
     return html;
 },
 getFullAlarm = (jId, id) => {
+	if (_.$.q(`[winalarm${id}]`)) return;
+	let winId = _.win.open('alarm'+id,
+		'',
+	`winalarm${id}`)
     let J = Jexec(jId);
     Loading();
     _.http.req('GET', `${sData[0]}getAlarm${php}?id=${id}`)
@@ -337,12 +341,10 @@ getFullAlarm = (jId, id) => {
 			`<button class=emptybtn onclick="otherProfile(${jId},${alarm.adminId},'alarmsWindow(${jId});GetAlarms(${jId})')">${alarm.adminName}</button><br><br>`+
 			`<button class=loginbtn onclick="removeAlarm(${jId},${alarm.ID},'{winId}')"${getTrans('delete')}/button>`+
 		`</div>`;
+		_.x10.get(winId).content = html;
 		if (J.id('btn'+id))
 			J.id('btn'+id).style.backgroundColor = '';
 		//J.id('alarms_big').innerHTML = html;
-		_.win.open('alarm'+id,
-			html,
-		)
 		Loading(1);
 	})
 	.catch(e=>{console.error(e);_.err.handleRejection(e)});

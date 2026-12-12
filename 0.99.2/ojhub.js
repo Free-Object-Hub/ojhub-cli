@@ -286,7 +286,7 @@ bottomNav = jId => {
 basicButton = (text = '', func = '', style = '', id = '', Class = '')=>`<button ${id ? 'id="'+id+'"' :''}class="loginbtn ${Class}" style="${style}" onclick="${func}"${text}/button>`,
 basicButtonSquare = (text = '', func = '', style = '', id = '', Class = '')=>`<button ${id ? 'id="'+id+'"' :''}class="loginbtnGDPS ${Class}" style="${style}" onclick="${func}"${text}/button>`,
 //windowButton = (text, func = '', style = '')=>`<button class=emptybtn style="padding:2px;color:var(--color-window);${style}" onclick="${func}">${text}</button>`,
-gdpsAvatar = (img, w=128, h=128, rszConf=2)=>`<img loading=lazy onerror="console.warn('broken link ${img}');this.src='${helperUrl}imgs/NEWHUB.png'" align="left" src="${decodeURIComponent(img)}" width=${w}px height=${h}px style="border-radius:calc(var(--def-border)*${rszConf})">`,
+gdpsAvatar = (img, w=128, h=128, rszConf=2)=>`<img loading=lazy onerror="this.src='${helperUrl}imgs/NEWHUB.png'" align="left" src="${decodeURIComponent(img)}" width=${w}px height=${h}px style="border-radius:calc(var(--def-border)*${rszConf})">`,
 // gdpsBan = (ban, w=360, h=150)=>
 
 renderTextOrTags = ()=>{
@@ -490,7 +490,7 @@ contentRenderMinu = function(
 			(renderImage ? gdpsAvatar(data.img)+
 		`</div>` : '')+
 		
-		`<img loading=lazy class="${imgClass[0]}" id="guideimg" style=width:${banWidth}px;height:${banHeight}px src="${decodeURIComponent(data.ban)}" onerror="console.warn('broken link ${decodeURIComponent(data.ban)}');this.src='${helperUrl}imgs/hubemp.png'">`+
+		`<img loading=lazy class="${imgClass[0]}" id="guideimg" style=width:${banWidth}px;height:${banHeight}px src="${decodeURIComponent(data.ban)}" onerror="this.src='${helperUrl}imgs/hubemp.png'">`+
 		`<div class="${imgClass[1]} gdpsalpha" styleng="${btnFuncs[2]}${data.ID}" style="width:${banWidth}px;height:60px;margin-top:${darkZoneMargin}px"></div>`+
 
 		`<div style=position:absolute;bottom:0;width:100%>`+
@@ -1508,7 +1508,7 @@ pHeader = jId => {
 		regBtn = `<button id=regBtn class="emptybtn" onclick="registerPage()"${getTrans('register')}/button>`;
 		loginBtn =
 		`<button id=btnLogin style="margin-left:12px" class="emptybtn" onclick="loginPage()">`+
-			`<span styllle=position:absolute;right:0;top:-8px${getTrans('login')}/span>`;
+			`<span style=position:absolute;right:0;top:-8px${getTrans('login')}/span>`;
 		regBtnMobile = `<button id=regBtn2 class="loginbtn" onclick="registerPage()"${getTrans('register')}/button>`;
 		loginBtnMobile =
 		`<button id=btnLogin2 class="loginbtn" onclick="loginPage()">`+
@@ -1516,11 +1516,11 @@ pHeader = jId => {
 	} else {
 		regBtn = ``;
 		loginBtn =
-		`<button id=btnLogin styllle="position:relative;width:20px;height:16px;margin-left:20px" class="emptybtn" onclick="profilePage(${jId})">`+
-			`<span styllle=position:absolute;right:0;top:-8px>${thisUser.username}</span>`;
+		`<button id=btnLogin style="position:relative;width:20px;height:16px;margin-left:20px" class="emptybtn" onclick="profilePage(${jId})">`+
+			`<span style=position:absolute;right:0;top:-8px>${thisUser.username}</span>`;
 		regBtnMobile = `<button id=regBtn2 class="loginbtn" onclick="gLogout()"${getTrans('logout')}/button>`;
 		loginBtnMobile =
-		`<button id=btnLogin2 styllle=position:relative class="loginbtn" onclick="profilePage(${jId});switchMobileMain(${jId})">`+
+		`<button id=btnLogin2 style=position:relative class="loginbtn" onclick="profilePage(${jId});switchMobileMain(${jId})">`+
 			`<span>${thisUser.username}</span>`;
 	}
 
@@ -2348,7 +2348,7 @@ swtichRemove = (jId, name) => {
 },
 
 langWarn = () => {
-	if (!_.$.q('langwarn'))
+	if (!_.$.q('[langwarn]'))
 		_.win.open('langmenu',
 			`<h2${getTrans('langSwitch')}/h2>`+
 			`<p${getTrans('langWarn')}/p>`+
@@ -4361,7 +4361,7 @@ FINDrenderInProfile = (jId, parsedData, limit = 9, flags = []) => {
 				`<button onclick="otherProfile(${jId},${userId},'pageFind(${jId},${gdpsData.channel})')" style="background:0;border:0;color:var(--color-white)">${username}</button>`+
 			`</p>`+
 			`<div style="min-height:64px">`+
-				`<img onerror="console.warn('broken link');this.src='${helperUrl}imgs/NEWHUB.png'" align="left" src="${decodeURIComponent(pictureLink)}" width=64px height=64px style="border-radius:calc(var(--def-border-small)*1.5)">`+
+				`<img onerror="this.src='${helperUrl}imgs/NEWHUB.png'" align="left" src="${decodeURIComponent(pictureLink)}" width=64px height=64px style="border-radius:calc(var(--def-border-small)*1.5)">`+
 				`<p${description}/p>`+
 				basicButton(getTrans('openGdps'), `get${bigString}(${jId},${thisId})`)+
 				(flags.includes('unsub') ? basicButton(getTrans('gdpsUnsub'), `subUnrespond2(${jId},${thisId})`) : '')+
@@ -4399,7 +4399,7 @@ WIKIrenderInProfile = (jId, parsedData) => {
 				`<button onclick="otherProfile(${jId},${userId},'pageWikiList(${jId})')" style="background:0;border:0;color:var(--color-white)">${username}</button>`+
 			`</p>`+
 			`<div style="min-height:64px">`+
-				`<img onerror="console.warn('broken link');this.src='${helperUrl}imgs/NEWHUB.png'" align="left" src="${decodeURIComponent(guidImg)}" width=64px height=64px style="border-radius:calc(var(--def-border-small)*1.5)">`+
+				`<img onerror="this.src='${helperUrl}imgs/NEWHUB.png'" align="left" src="${decodeURIComponent(guidImg)}" width=64px height=64px style="border-radius:calc(var(--def-border-small)*1.5)">`+
 				`<p>${guidText}</p>`+
 				basicButton(getTrans('openGdps'), `pageGuides(${jId},${id})`)+
 			`</div>`+
