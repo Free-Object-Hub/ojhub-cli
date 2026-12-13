@@ -325,9 +325,9 @@ WIKIrenderInProfileFull = (jId, parsedData) => {
 },
 getFullAlarm = (jId, id) => {
 	if (_.$.q(`[winalarm${id}]`)) return;
-	let winId = _.win.open('alarm'+id,
+	let win = _.win.open('alarm'+id,
 		'',
-	`winalarm${id}`)
+	`winalarm${id} style="width:250px;height:300px"`);
     let J = Jexec(jId);
     Loading();
     _.http.req('GET', `${sData[0]}getAlarm${php}?id=${id}`)
@@ -341,7 +341,9 @@ getFullAlarm = (jId, id) => {
 			`<button class=emptybtn onclick="otherProfile(${jId},${alarm.adminId},'alarmsWindow(${jId});GetAlarms(${jId})')">${alarm.adminName}</button><br><br>`+
 			`<button class=loginbtn onclick="removeAlarm(${jId},${alarm.ID},'{winId}')"${getTrans('delete')}/button>`+
 		`</div>`;
-		_.x10.get(winId).content = html;
+		console.error(win.content)
+		console.error(win.content.innerHTML)
+		win.content.innerHTML = html;
 		if (J.id('btn'+id))
 			J.id('btn'+id).style.backgroundColor = '';
 		//J.id('alarms_big').innerHTML = html;
