@@ -1001,18 +1001,11 @@ clrEditPage = jId => {
 
     sizeScheme.forEach(el=>{
 		let [name,value] = el.split('|');
-		MenuS += 
-		`<tr>`+
-			`<td`+
-				getTrans(name)+
-			`/td>`+
-			`<td>`+
-				`<input iscolorscheme class="headbtn" style="padding:0;margin:0;height:48px;margin:-9px 0 -9px 0" class=colorscheme type=range min=8 max=48 step=1 id="color-${name}" name="${name}" value=${value}>`+
-			`</td>`+
-			`<td>`+
-				` <span id="${name}">${value}px</span>`+
-			`</td>`+
-		`</tr>`;
+		MenuS += trtd(
+			getTrans(name),
+			`<input iscolorscheme class="headbtn" style="padding:0;margin:0;height:48px;margin:-9px 0 -9px 0" class=colorscheme type=range min=8 max=48 step=1 id="color-${name}" name="${name}" value=${value}>`,
+			` <span id="${name}">${value}px</span>`,
+		);
 		sizeListeners += `,color-${name}`;
 	});
     radioScheme.forEach(el=>{
@@ -1024,17 +1017,20 @@ clrEditPage = jId => {
 			doneInputs += radioInput(inp, inputs, isChecked, `iscolorscheme value=${inputs}:${checked} onchange="renderSwitch(this.value,1)"`);
 			checked++;
 		});
-		MenuR += 
-		`<tr>`+
-			`<td`+
-				getTrans(inputs)+
-			`/td>`+
-			`<td id="color-${inputs}">`+
-				doneInputs+
-			`</td>`+
-		`</tr>`;
+		MenuR += trtd(getTrans(inputs), doneInputs);
 		radioListeners += `,color-${inputs}`;
 	});
+
+let jailMode = Slocal.get('JailDisplayMode') || 'windowed';
+
+	let jailMenu =
+		radioInput('Windowed', 'JailDisplayMode',
+			jailMode !== '1',
+			`onchange="Slocal.set('JailDisplayMode', 0)"`) +
+		radioInput('Maximized', 'JailDisplayMode',
+			jailMode === '1',
+			`onchange="Slocal.set('JailDisplayMode', 1)"`);
+
 
     let html = 
 	`<div id=helperContentProfile>`+
@@ -1047,6 +1043,11 @@ clrEditPage = jId => {
 		`<table>`+
 			MenuR+
 		`</table>`+
+		`<h2>GHE JAILS</h2>`+
+		`<table>`+
+			trtd('>Open jail In windos / Maximized<', jailMenu)+
+		`</table>`+
+		`<br>`+
 		`<button class=loginbtn onclick=setToColorScheme(${jId})${getTrans('settings002')}/button><br>`+
 		`<button class=loginbtn onclick=dropColorScheme()${getTrans('settings003')}/button><br><br>`+
 		`<div style=display:flex>`+

@@ -851,6 +851,8 @@ function openJail(jailUrlAddress = '') {
 	win.jId = jId;
 	JITlink(`Jexec(${jId})`, jId);
 	routerLinkInstance._init(jailUrlAddress);
+	if (Slocal.get('JailDisplayMode') === '1')
+		win.toggleFull();
 	return jId;
 }
 

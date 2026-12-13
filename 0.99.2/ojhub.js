@@ -300,14 +300,12 @@ renderTextOrTags = ()=>{
 	});
 	return doneInputs;
 },
-trtd = (name, value)=>{
+trtd = (name, ...value)=>{
 	return	`<tr>`+
 						`<td`+
 							name+
 						`/td>`+
-						`<td>`+
-							value+
-						`</td>`+
+						value.map(el => `<td>${el}</td>`).join('')+
 					`</tr>`;
 },
 
