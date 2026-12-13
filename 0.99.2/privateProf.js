@@ -457,7 +457,7 @@ ownersAdd = (id, contentType)=>{
 },
 deleteOwner = (contentId, contentType, userId)=>{
 	Loading();
-	helperRequest(`${sData[1]}perm${php}?id=${contentId}&type=${contentType}&user=${userId}`)
+	_.http.req('GET', `${sData[1]}perm${php}?id=${contentId}&type=${contentType}&user=${userId}`)
 		.then(data=>{
 			if (data == '-2')
 				return _.err.log('Access denied');

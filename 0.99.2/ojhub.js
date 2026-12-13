@@ -286,7 +286,7 @@ bottomNav = jId => {
 basicButton = (text = '', func = '', style = '', id = '', Class = '')=>`<button ${id ? 'id="'+id+'"' :''}class="loginbtn ${Class}" style="${style}" onclick="${func}"${text}/button>`,
 basicButtonSquare = (text = '', func = '', style = '', id = '', Class = '')=>`<button ${id ? 'id="'+id+'"' :''}class="loginbtnGDPS ${Class}" style="${style}" onclick="${func}"${text}/button>`,
 //windowButton = (text, func = '', style = '')=>`<button class=emptybtn style="padding:2px;color:var(--color-window);${style}" onclick="${func}">${text}</button>`,
-gdpsAvatar = (img, w=128, h=128, rszConf=2)=>`<img loading=lazy onerror="this.src='${helperUrl}imgs/NEWHUB.png'" align="left" src="${decodeURIComponent(img)}" width=${w}px height=${h}px style="border-radius:calc(var(--def-border)*${rszConf})">`,
+gdpsAvatar = (img, w=128, h=128, rszConf=2, customCss = '', attrs = '')=>`<img loading=lazy onerror="this.src='${helperUrl}imgs/NEWHUB.png'" align="left" src="${decodeURIComponent(img)}" width=${w}px height=${h}px style="border-radius:calc(var(--def-border)*${rszConf});${customCss}" ${attrs}>`,
 // gdpsBan = (ban, w=360, h=150)=>
 
 renderTextOrTags = ()=>{
@@ -2353,7 +2353,7 @@ langWarn = () => {
 			`<h2${getTrans('langSwitch')}/h2>`+
 			`<p${getTrans('langWarn')}/p>`+
 			imageButton(`${helperUrl}imgs/like.webp`, `_.x10.get('{winId}').close()`)
-		, 'langwarn')
+		, 'langwarn style=width:400px')
 },
 switchLangMenu = jId => {
 	let J = Jexec(jId);
@@ -3117,7 +3117,7 @@ RenderNews = (jId, data, isComm = 0, backFunc = 'getCamp', commBackFunc = '') =>
 			text = Markdown(jId, gdpsData.text.replace(/\s+$/, ''))
 
 		html += `<div style=display:flex id=news${gdpsData.ID}>`+
-		(isComm == 0 ? gdpsAvatar(gdpsData.gdpsImg,64,64,1) : '')+
+		(isComm == 0 ? gdpsAvatar(gdpsData.gdpsImg,64,64,1,'margin-top:6px') : '')+
 		`<div class=framegdps ${widthCfg[isComm]}>`+
 			`<h2 id=Ntitle${gdpsData.ID}>${gdpsData.title}</h2>`+
 			`<p style="margin:0">`+

@@ -266,6 +266,7 @@ JITlink = (container, jId) => {
 		${container}.link.defTitle = helperTitleText;
 		${container}.link.basePage = ()=>{innerMain(${jId},pageMain(${jId},1));};
 		${container}.link.commands = {
+			lang:e=>        {_.lang.replace(e).then(e=>doLangSetup(e));pushNewLang(e)},
 			en: ()=>        {_.lang.replace('EN',1)},
 			ru: ()=>        {_.lang.replace('RU',1)},
 			ua: ()=>        {_.lang.replace('UA',1)},
