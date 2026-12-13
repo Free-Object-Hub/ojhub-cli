@@ -835,6 +835,9 @@ document.addEventListener('xws:destroyed', e => {
 // wrapper over createJail to immediately create a window, this is not
 // "open an existing jail" but specifically open a window and then create a jail
 function openJail(jailUrlAddress = '') {
+	let jailSizeParam = 'style=width:350px;height:400px';
+	//if (Slocal.get('JailDisplayMode') === '1')
+		//jailSizeParam = 'style=width:100%;height:100%;left:50%';
 	let win = _.win.open(`jail${lastJid}`,
 		`<div lid="{winId}">`+
 			`<button class=loginbtnMini><</button>`+
@@ -843,7 +846,7 @@ function openJail(jailUrlAddress = '') {
 			`<button class=loginbtnMini>!</button>`+
 		`</div>`+
 		`<div class=windowing clign=left jid="{winId}"></div>`
-	, `style=width:350px;height:400px`),
+	, `${jailSizeParam} `),
 	rootElement = document.querySelector(`[jid="${win.id}"]`),
 	routerLinkInstance = createVirtualLink(document.querySelector(`[lid="${win.id}"]`));
 	win.content.style = `overflow:auto;width:100%;height:100%;display:flex;flex-direction:column;transform:translateZ(0)`;
