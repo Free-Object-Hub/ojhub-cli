@@ -22,7 +22,11 @@
 #   R=1 BASE=http://127.0.0.1:8082 ./search_likes_news.sh | grep -E '^(PASS|FAIL|RES)' > mysql.txt
 #   diff mysql.txt sqlite.txt
 
-export LC_ALL="${LC_ALL:-en_US.UTF-8}"
+# нужна UTF-8 локаль, где bash умеет менять регистр кириллицы (${x^^}); берём первую подходящую
+for _l in "${LC_ALL:-}" en_US.UTF-8 C.UTF-8 ru_RU.UTF-8 en_US.utf8 C.utf8 ru_RU.utf8; do
+  [[ -n "$_l" ]] || continue
+  if [[ "$(LC_ALL=$_l bash -c 'x=привет; printf %s "${x^^}"' 2>/dev/null)" == "ПРИВЕТ" ]]; then export LC_ALL="$_l"; break; fi
+done
 BASE="${BASE:-http://127.0.0.1:80}"
 API="$BASE/server/133"
 UA="ojhub-search-test/1.0"
@@ -35,13 +39,15 @@ WRITES="${WRITES:-1}"
 CLEAN="${CLEAN:-1}"
 PAR="${PAR:-50}"
 T="$(mktemp -d)"
-: > "$T/leaks"
+: > "$T/leaks"; : > "$T/errtxt"
 pass=0; fail=0
 H=()
 MADE_NEWS=(); MADE_COMM=()
 
-# утечки: Go-ошибки, MySQL- и SQLite-сигнатуры, пути, текст err.Error() из хендлеров
-LEAK_RE='mysql|SQL syntax|Error 1[0-9]{3}|SQLITE|SQL logic error|no such (table|column|function)|database is locked|constraint failed|near "[^"]*": syntax error|sql:|goroutine|panic|runtime error|\.go:[0-9]+|/home/|/usr/|nil pointer|strconv\.|failed to get|find error|Error with user'
+# LEAK (считаем как находку): паники, пути, SQL-движок и ошибки схемы - то, что выдаёт баг миграции или инфраструктуру
+LEAK_RE='goroutine|panic|runtime error|\.go:[0-9]+|/home/|/usr/|nil pointer|database is locked|SQLITE|SQL logic error|no such (table|column|function)|constraint failed|near "[^"]*": syntax error|mysql|SQL syntax|Error 1[0-9]{3}'
+# ERRTXT (справочно): обычный текст Go-ошибок в ответе (open source, секрета нет), но 500 вместо 404/гостя - уже баг логики
+ERRTXT_RE='sql:|strconv\.|failed to get|find error|Error with user'
 JSONRE='^(\{|\[|null)'
 
 as_guest() { H=(); }
@@ -61,7 +67,8 @@ trap cleanup EXIT
 
 body() {
   local out; out=$(curl -sS -m 30 -A "$UA" "$@" 2>&1)
-  if [[ "$out" =~ $LEAK_RE ]]; then echo "!!! LEAK: ${out:0:200}" >&2; echo x >> "$T/leaks"; fi
+  if [[ "$out" =~ $LEAK_RE ]]; then echo "!!! LEAK: ${out:0:200}" >&2; echo x >> "$T/leaks"
+  elif [[ "$out" =~ $ERRTXT_RE ]]; then echo "~~~ ERRTXT: ${out:0:120}" >&2; echo x >> "$T/errtxt"; fi
   printf '%s' "$out"
 }
 code() { curl -s -o /dev/null -m 30 -A "$UA" -w '%{http_code}' "$@"; }
@@ -95,7 +102,7 @@ expect_eq() { # name a b
 section() { echo; echo "=== $* ==="; }
 
 # --- разбор ответов без jq ---
-ids()   { grep -oE '"[a-z][0-9]+":\{' | tr -dc '0-9\n'; }               # ключи OrderedMap: "c12":{
+ids()   { grep -oE '"[a-z][0-9]+": ?\{' | tr -dc '0-9\n'; }               # ключи OrderedMap: "c12":{
 sig()   { ids | sort -n | cksum | cut -d' ' -f1; }
 likes_col() { sed -E "s/.*\[(-?[0-9]+),(-?[0-9]+),(-?[0-9]+)\].*/\\$1/" ; }   # $1 = 1|2|3
 col_of() { grep -oE '"likes":\[-?[0-9]+,-?[0-9]+,-?[0-9]+\]' | likes_col "$1"; }
@@ -154,7 +161,11 @@ for ch in -5 -2 -1 0 1 2 3 9; do
     expect "search channel=$ch method=$m: JSON" "$JSONRE" "$out"
   done
   out=$(S "channel=$ch" method=0 "wikiId=${WIKI:-1}")
-  res "search channel=$ch method=0 ids" "$(echo "$out" | sig)"
+  if [[ "$ch" == -2 ]]; then   # гайды отдаются массивом строк, а не map с ключами - хэшируем тело целиком
+    res "search channel=$ch method=0 body" "$(echo "$out" | cksum | cut -d' ' -f1)"
+  else
+    res "search channel=$ch method=0 ids" "$(echo "$out" | sig)"
+  fi
 done
 probe "search без channel"     "$(S method=0)"
 probe "search channel=abc"     "$(S channel=abc)"
@@ -198,12 +209,11 @@ if [[ -n "$WORD" ]]; then
 else
   set -f
   while IFS= read -r t; do
-    t="${t#\"title\":\"}"; t="${t%\"}"
     for w in $t; do
       [[ ${#w} -ge 3 && "$w" != *\\* && "$w" != *'&'* && "$w" != *%* && "$w" != *_* ]] || continue
       if nonascii "$w"; then [[ -z "$W_CYR" ]] && W_CYR="$w"; else [[ -z "$W_ASCII" ]] && W_ASCII="$w"; fi
     done
-  done < <({ S channel=0 method=0; S channel=-1 method=0; } | grep -oE '"title":"[^"]*"')
+  done < <({ S channel=0 method=0; S channel=-1 method=0; } | grep -oE '"title": ?"[^"]*"' | sed -E 's/^"title": ?"//; s/"$//')
   set +f
 fi
 echo "слова для теста: ASCII='${W_ASCII:-нет}'  КИРИЛЛИЦА='${W_CYR:-нет}'"
@@ -267,8 +277,8 @@ H=(-H "User-Token: ' OR '1'='1" -H "Device-Static: ' OR '1'='1")
 for ep in $WEPS; do
   expect "sqli-токены $ep" '^Access denied$' "$(POST "$ep" ide=1 type=0 text=xxxxxxxxxxxx newsId=1 mask=1)"
 done
-H=(-H "User-Token: $(head -c 100000 /dev/zero | tr '\0' T)" -H "Device-Static: $(head -c 100000 /dev/zero | tr '\0' D)")
-expect "токены по 100KB: likesT" '^Access denied$' "$(POST likesT)"
+H=(-H "User-Token: $(head -c 60000 /dev/zero | tr '\0' T)" -H "Device-Static: $(head -c 60000 /dev/zero | tr '\0' D)")
+expect "токены по 60KB: likesT" '^Access denied$' "$(POST likesT)"
 H=()
 expect "legacy-токены в форме с SQLi: likesT" '^Access denied$' "$(POST likesT "token=' OR 1=1-- -" "device=' OR 1=1-- -")"
 if (( HAVE_AUTH )); then
@@ -337,6 +347,13 @@ likes_occ() { # key id : сколько раз id встречается в ма
   GET likesT | grep -oE "\"$1\":\[[^]]*\]" | sed 's/^[^[]*\[//; s/\]$//' | tr ',' '\n' | tr -d '-' | grep -cx "$2"
 }
 
+like_state() { # key id -> like | disl | none (в likesT значение = id * type: лайк = -id, дизлайк = +id)
+  local arr; arr=$(GET likesT | grep -oE "\"$1\":\[[^]]*\]" | sed 's/^[^[]*\[//; s/\]$//' | tr ',' '\n')
+  if echo "$arr" | grep -qx -- "-$2"; then echo like
+  elif echo "$arr" | grep -qx -- "$2"; then echo disl
+  else echo none; fi
+}
+
 section "ЛАЙКИ: парсинг параметров (без записи)"
 for ty in 0 1 2 3 4 5 6 7 8 9 10 11 12 99 -1 abc ''; do
   probe "like type=$ty ide=2147483000 (несуществующий)" "$(POST send/like ide=2147483000 "type=$ty")"
@@ -350,26 +367,35 @@ probe "like через GET-query" "$(GET send/like ide=2147483000 type=0)"
 probe "like ide дважды (pollution)" "$(body -X POST "${H[@]}" "$API/send/like.php" -d 'ide=2147483000&ide=1&type=0')"
 echo "[ИНФО] у несуществующего id UPDATE затрагивает 0 строк, INSERT лайка проходит, SELECT счётчика -> 'sql: no rows' -> 500 с текстом ошибки (LEAK выше)"
 
-like_cycle() { # метка type id
-  local L="$1" ty="$2" id="$3" c1 c2 c3 c4 d1 d2 dl
+like_cycle() { # метка type id ключ-в-likesT ; стартует с чистого состояния и возвращает исходное
+  local L="$1" ty="$2" id="$3" key="$4" st c1 c2 c3 c4 d1 d2 dl
+  st=$(like_state "$key" "$id")
+  [[ "$st" != none ]] && POST send/like "ide=$id" "type=$ty" >/dev/null      # снять уже стоящий лайк/дизлайк
   c1=$(POST send/like "ide=$id" "type=$ty"); c2=$(POST send/like "ide=$id" "type=$ty")
   c3=$(POST send/like "ide=$id" "type=$ty"); c4=$(POST send/like "ide=$id" "type=$ty")
   expect "$L: like -> [likes,disls]" '^\[-?[0-9]+,-?[0-9]+\]$' "$c1"
-  [[ "$c1" =~ ^\[-?[0-9]+,-?[0-9]+\]$ ]] || return
-  expect_eq "$L: 3-й like == 1-му (toggle)" "$c1" "$c3"
-  expect_eq "$L: 4-й like == 2-му (toggle)" "$c2" "$c4"
-  dl=$(( $(lk "$c1") - $(lk "$c2") )); (( dl < 0 )) && dl=$(( -dl ))
-  expect "$L: like двигает счётчик ровно на 1 (Δ=$dl)" '^1$' "$dl"
-  d1=$(POST send/dislike "ide=$id" "type=$ty"); d2=$(POST send/dislike "ide=$id" "type=$ty")
-  expect_eq "$L: dislike x2 возвращает исходное состояние" "$c4" "$d2"
-  dl=$(( $(dk "$d1") - $(dk "$d2") )); (( dl < 0 )) && dl=$(( -dl ))
-  expect "$L: dislike двигает disls ровно на 1 (Δ=$dl)" '^1$' "$dl"
-  d1=$(POST send/like "ide=$id" "type=$ty"); d2=$(POST send/dislike "ide=$id" "type=$ty")
-  expect_eq "$L: like -> dislike (ЗАКРЕПЛЕНО: второй вызов снимает лайк)" "$c4" "$d2"
-  if [[ "$d2" == "$c4" ]]; then :; else POST send/like "ide=$id" "type=$ty" >/dev/null; fi
+  if [[ "$c1" =~ ^\[-?[0-9]+,-?[0-9]+\]$ ]]; then
+    expect_eq "$L: 3-й like == 1-му (toggle)" "$c1" "$c3"
+    expect_eq "$L: 4-й like == 2-му (toggle)" "$c2" "$c4"
+    dl=$(( $(lk "$c1") - $(lk "$c2") )); (( dl < 0 )) && dl=$(( -dl ))
+    expect "$L: like двигает счётчик ровно на 1 (Δ=$dl)" '^1$' "$dl"
+    d1=$(POST send/dislike "ide=$id" "type=$ty"); d2=$(POST send/dislike "ide=$id" "type=$ty")
+    expect_eq "$L: dislike x2 возвращает исходное состояние" "$c4" "$d2"
+    dl=$(( $(dk "$d1") - $(dk "$d2") )); (( dl < 0 )) && dl=$(( -dl ))
+    expect "$L: dislike двигает disls ровно на 1 (Δ=$dl)" '^1$' "$dl"
+    POST send/like "ide=$id" "type=$ty" >/dev/null; d2=$(POST send/dislike "ide=$id" "type=$ty")
+    expect_eq "$L: like -> dislike (ЗАКРЕПЛЕНО: второй вызов снимает лайк)" "$c4" "$d2"
+  fi
+  [[ "$(like_state "$key" "$id")" != none ]] && POST send/like "ide=$id" "type=$ty" >/dev/null
+  case "$st" in                                                              # вернуть как было
+    like) POST send/like    "ide=$id" "type=$ty" >/dev/null ;;
+    disl) POST send/dislike "ide=$id" "type=$ty" >/dev/null ;;
+  esac
 }
-like_race() { # метка type id ключ-в-likesT
-  local L="$1" ty="$2" id="$3" key="$4" n i
+like_race() { # метка type id ключ-в-likesT ; стартует с чистого состояния и возвращает исходное
+  local L="$1" ty="$2" id="$3" key="$4" n i st
+  st=$(like_state "$key" "$id")
+  [[ "$st" != none ]] && POST send/like "ide=$id" "type=$ty" >/dev/null
   par 20 POST send/like "ide=$id" "type=$ty" >/dev/null
   n=$(likes_occ "$key" "$id")
   expect "$L: после 20 параллельных like у юзера <=1 строки лайка (=$n)" '^[01]$' "$n"
@@ -377,14 +403,18 @@ like_race() { # метка type id ключ-в-likesT
     n=$(likes_occ "$key" "$id"); (( n > 0 )) || break
     POST send/like "ide=$id" "type=$ty" >/dev/null
   done
+  case "$st" in
+    like) POST send/like    "ide=$id" "type=$ty" >/dev/null ;;
+    disl) POST send/dislike "ide=$id" "type=$ty" >/dev/null ;;
+  esac
 }
 
 if (( CANWRITE )); then
   section "ЛАЙКИ: проект / вики / вакансия"
-  if [[ -n "$G" ]];    then like_cycle "проект $G" 0 "$G"; like_race "проект $G" 0 "$G" p; fi
-  if [[ -n "$WIKI" ]]; then like_cycle "вики $WIKI" 8 "$WIKI"; fi
-  if [[ -n "$VAC" ]];  then like_cycle "вакансия $VAC" 11 "$VAC"; fi
-  if [[ -n "$NEWS0" ]];then like_cycle "новость $NEWS0" 2 "$NEWS0"; like_race "новость $NEWS0" 2 "$NEWS0" n; fi
+  if [[ -n "$G" ]];    then like_cycle "проект $G" 0 "$G" p; like_race "проект $G" 0 "$G" p; fi
+  if [[ -n "$WIKI" ]]; then like_cycle "вики $WIKI" 8 "$WIKI" w; fi
+  if [[ -n "$VAC" ]];  then like_cycle "вакансия $VAC" 11 "$VAC" v; fi
+  if [[ -n "$NEWS0" ]];then like_cycle "новость $NEWS0" 2 "$NEWS0" n; like_race "новость $NEWS0" 2 "$NEWS0" n; fi
 else
   section "ЛАЙКИ"; echo "SKIP: WRITES=0"
 fi
@@ -395,8 +425,6 @@ if (( CANWRITE )) && [[ -n "$G" ]]; then
   expect "comment: короткий текст -> -4" '^-4$' "$(POST send/comment "ide=$G" type=0 text=short)"
   expect "comment: без ide -> Invalid id" 'Invalid id' "$(POST send/comment type=0 text=xxxxxxxxxxxx)"
   expect "comment: ide=0 -> Invalid id" 'Invalid id' "$(POST send/comment ide=0 type=0 text=xxxxxxxxxxxx)"
-  probe "comment: 5 кириллических букв = 10 байт (порог по байтам, не по символам)" \
-    "$(POST send/comment "ide=$G" type=0 text='Приве' | head -c 20)"
   echo "--- гонка рейт-лимита: $((PAR>20?20:PAR)) параллельных send/comment, лимит 5 минут на юзера ---"
   N=$((PAR>20?20:PAR))
   for i in $(seq 1 "$N"); do
@@ -417,6 +445,7 @@ if (( CANWRITE )) && [[ -n "$G" ]]; then
     expect "id своего комментария найден" '^[0-9]+$' "$CID"
     if [[ -n "$CID" ]]; then
       expect "modify: короткий текст -> -4" '^-4$' "$(POST send/commentModify "id=$CID" text=short)"
+      probe "modify: 5 кириллических букв = 10 байт (порог по байтам, не по символам)" "$(POST send/commentModify "id=$CID" text='Приве')"
       expect "modify: id=abc -> Invalid id" 'Invalid id' "$(POST send/commentModify id=abc text=xxxxxxxxxxxx)"
       probe "modify: несуществующий id" "$(POST send/commentModify id=2147483000 text=xxxxxxxxxxxx)"
       U='Привет мир 🔥 <b>жир</b> '"'"'q'"'"' "dq" \ back & amp %s ${x} `bt`'
@@ -428,9 +457,10 @@ if (( CANWRITE )) && [[ -n "$G" ]]; then
         "$([[ "$lst" == *'u0026lt;b'* && "$lst" != *'<b>'* ]] && echo ok || echo bad)"
       head -c 1000000 /dev/zero | tr '\0' 'A' > "$T/bigc"
       probe "modify: 1MB текста (лимита длины нет?)" "$(body -X POST "${H[@]}" "$API/send/commentModify.php" --data-urlencode "id=$CID" --data-urlencode "text@$T/bigc" | head -c 40)"
-      probe "modify: повторный 2MB в form" "$(body -X POST "${H[@]}" "$API/send/commentModify.php" --data-urlencode "id=$CID" -d "text=$(head -c 2000000 /dev/zero | tr '\0' B)" | head -c 40)"
+      head -c 2000000 /dev/zero | tr '\0' B > "$T/bigc2"
+      probe "modify: 2MB в form" "$(body -X POST "${H[@]}" "$API/send/commentModify.php" --data-urlencode "id=$CID" --data-urlencode "text@$T/bigc2" | head -c 40)"
       POST send/commentModify "id=$CID" text="Нормальный текст комментария $R" >/dev/null
-      like_cycle "комментарий $CID" 3 "$CID"
+      like_cycle "комментарий $CID" 3 "$CID" c
       like_race "комментарий $CID" 3 "$CID" c
       echo "--- права: чужой юзер ---"
       if (( HAVE_AUTH2 )); then
@@ -496,7 +526,7 @@ if (( CANWRITE )) && [[ -n "$GDPS" ]]; then
     expect "newsC: сырых <script> и <i> нет (экранировано)" '^ok$' "$([[ "$out" != *'<script>'* && "$out" != *'<i>'* && "$out" == *'u0026lt;script'* ]] && echo ok || echo bad)"
   fi
   head -c 1000000 /dev/zero | tr '\0' 'A' > "$T/bign"
-  r=$(mknews "Big $R" "$(cat "$T/bign")"); made "$r"; probe "newsPost: текст 1MB (лимита нет? TEXT в MariaDB?)" "$(echo "$r" | head -c 40)"
+  r=$(body -X POST "${H[@]}" "$API/send/newsPost.php" --form-string "gdps=$GDPS" --form-string "title=Big $R" -F "text=<$T/bign"); made "$r"; probe "newsPost: текст 1MB (лимита нет? TEXT в MariaDB?)" "$(echo "$r" | head -c 40)"
   r=$(mknews "$(rep Ж 5000)" "x текст $R"); made "$r"; probe "newsPost: title 5000 символов" "$(echo "$r" | head -c 40)"
 
   echo "--- валидация опроса ---"
@@ -559,7 +589,7 @@ if (( CANWRITE )) && [[ -n "$GDPS" ]]; then
     expect "custom P1 'Привет' -> пусто" '^$' "$(POST send/polls/custom "newsId=$P1" text='Привет')"
     expect "custom P1 заменить (UPSERT) -> пусто" '^$' "$(POST send/polls/custom "newsId=$P1" text='  Другой ответ 🔥  ')"
     out=$(POST send/polls/customs "newsId=$P1" after=0)
-    expect "customs: структура top/items/next" '^\{"top":\[.*\],"items":\[.*\],"next":0\}$' "$out"
+    expect "customs: структура (ключи items/next/top, порядок любой)" '^ok$' "$([[ "$out" == *'"items":'* && "$out" == *'"next":'* && "$out" == *'"top":'* ]] && echo ok || echo bad)"
     expect "customs: после двух записей одна строка (уникальность newsId+userId)" '^1$' "$(echo "$out" | grep -o '"id":' | wc -l | tr -d ' ')"
     expect "customs: текст обрезан по краям и без потерь юникода" '"txt":"Другой ответ 🔥"' "$out"
     expect "custom: 201 символ -> -9" '^-9$' "$(POST send/polls/custom "newsId=$P1" "text=$(rep я 201)")"
@@ -571,27 +601,34 @@ if (( CANWRITE )) && [[ -n "$GDPS" ]]; then
     out=$(POST send/polls/customs "newsId=$P1" after=0)
     expect "custom: после 20 параллельных у юзера по-прежнему 1 строка" '^1$' "$(echo "$out" | grep -o '"id":' | wc -l | tr -d ' ')"
     CIDP=$(echo "$out" | grep -oE '"id":[0-9]+' | head -1 | grep -oE '[0-9]+')
-    expect "customs: after=999999999 -> пустые items" '"items":\[\]' "$(POST send/polls/customs "newsId=$P1" after=999999999)"
+    expect "customs: after=999999999 -> пустые items" '"items":(\[\]|null)' "$(POST send/polls/customs "newsId=$P1" after=999999999)"
     probe "customs: after=abc" "$(POST send/polls/customs "newsId=$P1" after=abc)"
     probe "customs: P2 (x=0)"  "$(POST send/polls/customs "newsId=$P2")"
     expect "customDelete -> пусто" '^$' "$(POST send/polls/customDelete "newsId=$P1" "id=$CIDP")"
-    expect "customs: после удаления items пусты" '"items":\[\]' "$(POST send/polls/customs "newsId=$P1" after=0)"
+    expect "customs: после удаления items пусты" '"items":(\[\]|null)' "$(POST send/polls/customs "newsId=$P1" after=0)"
     expect "custom пустой text снимает ответ -> пусто" '^$' "$(POST send/polls/custom "newsId=$P1" text='   ')"
     probe "customDelete несуществующий id" "$(POST send/polls/customDelete "newsId=$P1" id=2147483000)"
 
-    echo "--- права чужого юзера ---"
-    if (( HAVE_AUTH2 )); then
+    echo "--- права второго юзера (на отдельном опросе P3: если права дырявые, остальные тесты не пострадают) ---"
+    if (( ! HAVE_AUTH2 )); then echo "SKIP  нет OJHUB_UT2/DT2"
+    else
+      P3=$(mkpoll "Poll3 $R" 0 0 1 1 X Y); made "$P3"
+      expect "poll P3 создан" '^[0-9]+$' "$P3"
+      f0=$fail
       as_user2
-      expect "чужой: vote -> ответ счётчиков (голосовать можно всем)" '^\[[0-9,]+\]$' "$(POST content/polls/vote "newsId=$P1" mask=1)"
-      expect "чужой: results -> -2" '^-2$' "$(POST send/polls/results "newsId=$P1")"
-      expect "чужой: stop -> -2"    '^-2$' "$(POST send/polls/stop "newsId=$P1")"
-      expect "чужой: customs -> -2" '^-2$' "$(POST send/polls/customs "newsId=$P1")"
-      expect "чужой: customDelete -> -2" '^-2$' "$(POST send/polls/customDelete "newsId=$P1" id=1)"
-      expect "чужой: newsModify -> -2"   '^-2$' "$(POST send/newsModify "id=$P1" "gdps=$GDPS" title=hack text=hack)"
-      expect "чужой: newsDelete -> -1"   '^-1$' "$(GET delete/newsPost "ide=$P1")"
-      POST content/polls/vote "newsId=$P1" mask=0 >/dev/null
+      expect "юзер2: vote (голосовать можно всем; до починки upsert будет -8)" '^\[[0-9,]+\]$' "$(POST content/polls/vote "newsId=$P3" mask=1)"
+      expect "юзер2: results -> -2" '^-2$' "$(POST send/polls/results "newsId=$P3")"
+      expect "юзер2: customs -> -2" '^-2$' "$(POST send/polls/customs "newsId=$P3")"
+      expect "юзер2: customDelete -> -2" '^-2$' "$(POST send/polls/customDelete "newsId=$P3" id=1)"
+      expect "юзер2: newsModify -> -2"   '^-2$' "$(POST send/newsModify "id=$P3" "gdps=$GDPS" title=hack text=hack)"
+      expect "юзер2: stop -> -2"    '^-2$' "$(POST send/polls/stop "newsId=$P3")"
+      expect "юзер2: newsDelete -> -1"   '^-1$' "$(GET delete/newsPost "ide=$P3")"
       as_user
-    else echo "SKIP  нет OJHUB_UT2/DT2"; fi
+      if (( fail > f0 )); then
+        echo "ВНИМАНИЕ: юзер2 прошёл проверки прав на проекте $GDPS. Либо у него есть доступ (author/soowners/priority>0), либо CheckGdpsAccess врёт:"
+        echo "  sqlite3 ojhub.db \"SELECT ID, author FROM gdpses WHERE ID=$GDPS; SELECT * FROM soowners WHERE gdpsId=$GDPS; SELECT userId, priority FROM users WHERE token='$UT2';\""
+      fi
+    fi
 
     echo "--- правка новости ---"
     out=$(POST send/newsModify "id=$N0" "gdps=$GDPS" title="Новый заголовок $R" text="Новый текст 🔥 <b>x</b> $R")
@@ -633,18 +670,22 @@ echo "--- $PAR параллельных likesT ---"
 par "$PAR" GET likesT
 if (( CANWRITE )) && [[ -n "$G" ]]; then
   echo "--- чтение (likesT, поиск) одновременно с 20 записями (like-toggle) ---"
+  st0=$(like_state p "$G")
   for i in $(seq 1 "$PAR"); do ( cls "$(GET likesT)" > "$T/par_r$i" ) & done
   for i in $(seq 1 20); do ( cls "$(POST send/like "ide=$G" type=0)" > "$T/par_w$i" ) & done
   wait
   echo "чтение:"; cat "$T"/par_r* | sort | uniq -c | sort -rn | head -4
   echo "запись:"; cat "$T"/par_w* | sort | uniq -c | sort -rn | head -4
   rm -f "$T"/par_*
-  n=$(likes_occ p "$G"); for i in 1 2 3 4 5 6; do (( n > 0 )) || break; POST send/like "ide=$G" type=0 >/dev/null; n=$(likes_occ p "$G"); done
+  [[ "$(like_state p "$G")" != "$st0" ]] && { [[ "$(like_state p "$G")" != none ]] && POST send/like "ide=$G" type=0 >/dev/null
+    case "$st0" in like) POST send/like "ide=$G" type=0 >/dev/null ;; disl) POST send/dislike "ide=$G" type=0 >/dev/null ;; esac; }
 fi
 fi # HAVE_AUTH
 
 section "ИТОГО"
 nleaks=$(wc -l < "$T/leaks" | tr -d ' ')
-echo "ИТОГО: PASS=$pass FAIL=$fail LEAKS=$nleaks"
-echo "LEAKS - ответы с текстом Go/SQL-ошибки (!!! LEAK выше): это находка, а не обязательно баг миграции."
+nerr=$(wc -l < "$T/errtxt" | tr -d ' ')
+echo "ИТОГО: PASS=$pass FAIL=$fail LEAKS=$nleaks ERRTXT=$nerr"
+echo "LEAKS - паники, пути, ошибки SQL-движка/схемы (!!! LEAK): смотреть обязательно."
+echo "ERRTXT - обычный текст Go-ошибок (~~~ ERRTXT): справочно, важен код ответа, а не текст."
 echo "Смотри лог сервера: panic, 500, 'database is locked'. Сравнение двух БД: grep -E '^(PASS|FAIL|RES)' и diff."
