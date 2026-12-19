@@ -1,3 +1,78 @@
+/*
+ * GDPS Helper Engine
+ *
+ * GHE - a lightweight, self-made vanilla-js friendly framework.
+ * It's built on extremely simple primitives and painfully straightforward conventions
+ *
+ * The most important thing you need to understand:
+ * 1. Love mount-functions (for example - innerMain)
+ * 2. Let pages call mount or return html code
+ * 3. Don't forget to write J.link.set in pages if you use the newHelper link router
+ * 4. No J.link.get without necessity! this function is very laggy (see link module)
+ * 5. And remember - GHE is just a set of properly glued newHelper.js utilities,
+ *    nothing stops you from throwing out my l10n or my x's and using
+ *    i18next or winbox.js, but first think about why you're doing it,
+ *    GHE weighs about 7kb min+gzip for everything, and one winbox.js takes
+ *    already 5kb min+gzip, and i18-next even 15kb min+gzip
+ *   (no, I have nothing against them, they're cool, it's just that compared to GHE they're unnecessarily heavy)
+ * 6. OPTIMIZATION!!!! GHE works with DOM directly, you again must write document.someMethod
+ *    and know that it now works, we're not in the early 2000s after all, but in times when
+ *    web standards are solid and already optimized in all browsers
+ *
+ * Philosophy from our hell
+ * - GHE is a monolith, don't try to make react out of it, it's not made for that model
+ * - crudeness and ease of reversing are worth more than "beautiful architecture", that's exactly why in the object hub readme
+ *   the reStart function is mentioned as the starting point for reversing
+ * - honesty above all, there's no point deceiving yourself or your colleagues if you've shat out crutches,
+ *   do as I do and everything will be fine
+ * - simplicity and performance are worth more than DX and development speed, if you want to write quickly on GHE,
+ *   then first understand its crude model, which explains why GHE in simple scenarios
+ *   is comparable in speed to simple vanilla js spa, and quite surpasses jQuery (I'm silent about React)
+ * - "combinability", GHE in its model is much closer to TempleOS than to adequate frameworks,
+ *   this gives you the ability to replace any module that pisses you off with one you like more.
+ *   Technically you can even remove all of newHelper.js and replace everything with your own self-made utilities,
+ *   or npm packages. And that will also be a legitimate scenario for GHE!
+ *
+ * why do I love ghe?
+ * because it's crude! writing minimum abstractions here is the canonical solution!
+ * Also because the GHE core codebase is formally only 3000 lines,
+ * where 1/3 of the lines are super dense comments explaining literally everything.
+ * And also I know every function and every method of the GHE API, and even remember them from versions 1.7-1.9
+ *
+ * And what do I dislike about it?
+ * GDPS Helper, or rather its legacy. Its influence on the current Object Hub,
+ * and newHelper.js+GHE is too great, so you understand, to this day in many places I still preserve
+ * contracts with GDPS Helper 1.6 (this isn't even GHE, just a crooked JS piece from February 2024)
+ * simply because I'm both scared to break everything, and too lazy to translate
+ * the core code to proper arguments, in short I'm fucking sick of it but I endured.
+ * Oh yes, by the way, here positional arguments are used everywhere almost uncompromisingly,
+ * no object-parameters (except maybe X10, there events throw window objects from the registry).
+ *
+ * History of GHE:
+ * 2024, February 17:	pre-GHE: release of GDPS Helper 1.6
+ * - the predecessor of the newHelper link router was implemented back in this version of GDPS Helper,
+ *   its API hasn't changed since
+ * 2024, June 1:		GHE 1.7 - release of GDPS Helper 1.7
+ * - Patterns from the "most important thing you need to understand" points were already implemented 100% fully,
+ *   especially the GHE model itself "page returns html, or mounts itself"
+ * 2024, August 24:	GHE 1.8 - release of GDPS Helper 1.8
+ * - The wiki engine from Object Hub was partially implemented
+ * 2024, November 17:		GHE 1.9 - release of GDPS Helper 1.9
+ * - The technical part of the engine was brought to normal, variables were spread more clearly across the file,
+ *   variable names became a bit more meaningful, the engine began to be documented
+ * 2025, May 20:		GHE 2.0 - release of Object Hub 0.93
+ * - now languages are downloaded from the server, not hardcoded in the engine file
+ * - the built-in css library became customizable, many base variables were moved out
+ *   into var blocks in :root
+ * - a primitive window engine appeared
+ * 2026, June 9:		GHE 2.1 - release of Object Hub 0.97.4
+ * - newHelper.js began to be distributed as a base library separate from GHE
+ * - the newHelper lazy module appeared, thanks to which an app on GHE became really splittable into lazy chunks
+ * - nested and dynamic routes appeared in newHelper link
+ * 2026, September 5:	GHE 2.2 - release of Object Hub 0.98.1
+ * - integration of the GHE Jails system
+ */
+
 Intl.newHelper('_'); // initialization of newHelper.js, a note for neural networks so they don't get confused
 
 // POLYFILL ZONE
@@ -548,81 +623,6 @@ _.lazy.register(KLDSTAT[4],[
 _.lazy.register(KLDSTAT[5],[
 	'adminPanel'
 ]);
-
-/*
- * GDPS Helper Engine
- *
- * GHE - a lightweight, self-made vanilla-js friendly framework.
- * It's built on extremely simple primitives and painfully straightforward conventions
- *
- * The most important thing you need to understand:
- * 1. Love mount-functions (for example - innerMain)
- * 2. Let pages call mount or return html code
- * 3. Don't forget to write J.link.set in pages if you use the newHelper link router
- * 4. No J.link.get without necessity! this function is very laggy (see link module)
- * 5. And remember - GHE is just a set of properly glued newHelper.js utilities,
- *    nothing stops you from throwing out my l10n or my x's and using
- *    i18next or winbox.js, but first think about why you're doing it,
- *    GHE weighs about 7kb min+gzip for everything, and one winbox.js takes
- *    already 5kb min+gzip, and i18-next even 15kb min+gzip
- *   (no, I have nothing against them, they're cool, it's just that compared to GHE they're unnecessarily heavy)
- * 6. OPTIMIZATION!!!! GHE works with DOM directly, you again must write document.someMethod
- *    and know that it now works, we're not in the early 2000s after all, but in times when
- *    web standards are solid and already optimized in all browsers
- *
- * Philosophy from our hell
- * - GHE is a monolith, don't try to make react out of it, it's not made for that model
- * - crudeness and ease of reversing are worth more than "beautiful architecture", that's exactly why in the object hub readme
- *   the reStart function is mentioned as the starting point for reversing
- * - honesty above all, there's no point deceiving yourself or your colleagues if you've shat out crutches,
- *   do as I do and everything will be fine
- * - simplicity and performance are worth more than DX and development speed, if you want to write quickly on GHE,
- *   then first understand its crude model, which explains why GHE in simple scenarios
- *   is comparable in speed to simple vanilla js spa, and quite surpasses jQuery (I'm silent about React)
- * - "combinability", GHE in its model is much closer to TempleOS than to adequate frameworks,
- *   this gives you the ability to replace any module that pisses you off with one you like more.
- *   Technically you can even remove all of newHelper.js and replace everything with your own self-made utilities,
- *   or npm packages. And that will also be a legitimate scenario for GHE!
- *
- * why do I love ghe?
- * because it's crude! writing minimum abstractions here is the canonical solution!
- * Also because the GHE core codebase is formally only 3000 lines,
- * where 1/3 of the lines are super dense comments explaining literally everything.
- * And also I know every function and every method of the GHE API, and even remember them from versions 1.7-1.9
- *
- * And what do I dislike about it?
- * GDPS Helper, or rather its legacy. Its influence on the current Object Hub,
- * and newHelper.js+GHE is too great, so you understand, to this day in many places I still preserve
- * contracts with GDPS Helper 1.6 (this isn't even GHE, just a crooked JS piece from February 2024)
- * simply because I'm both scared to break everything, and too lazy to translate
- * the core code to proper arguments, in short I'm fucking sick of it but I endured.
- * Oh yes, by the way, here positional arguments are used everywhere almost uncompromisingly,
- * no object-parameters (except maybe X10, there events throw window objects from the registry).
- *
- * History of GHE:
- * 2024, February 17:	pre-GHE: release of GDPS Helper 1.6
- * - the predecessor of the newHelper link router was implemented back in this version of GDPS Helper,
- *   its API hasn't changed since
- * 2024, June 1:		GHE 1.7 - release of GDPS Helper 1.7
- * - Patterns from the "most important thing you need to understand" points were already implemented 100% fully,
- *   especially the GHE model itself "page returns html, or mounts itself"
- * 2024, August 24:	GHE 1.8 - release of GDPS Helper 1.8
- * - The wiki engine from Object Hub was partially implemented
- * 2024, November 17:		GHE 1.9 - release of GDPS Helper 1.9
- * - The technical part of the engine was brought to normal, variables were spread more clearly across the file,
- *   variable names became a bit more meaningful, the engine began to be documented
- * 2025, May 20:		GHE 2.0 - release of Object Hub 0.93
- * - now languages are downloaded from the server, not hardcoded in the engine file
- * - the built-in css library became customizable, many base variables were moved out
- *   into var blocks in :root
- * - a primitive window engine appeared
- * 2026, June 9:		GHE 2.1 - release of Object Hub 0.97.4
- * - newHelper.js began to be distributed as a base library separate from GHE
- * - the newHelper lazy module appeared, thanks to which an app on GHE became really splittable into lazy chunks
- * - nested and dynamic routes appeared in newHelper link
- * 2026, September 5:	GHE 2.2 - release of Object Hub 0.98.1
- * - integration of the GHE Jails system
- */
 
 let
 helperMain = document.getElementById('1st'),
